@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Custom animations */
+@theme {
+  --animate-fade-in: fade-in 0.5s ease-out forwards;
+  --animate-fade-in-up: fade-in-up 0.5s ease-out forwards;
+  --animate-slide-up: slide-up 0.5s ease-out forwards;
+}
+
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes fade-in-up {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-up {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 역량 하이라이트 스타일 */
+.highlight-competency {
+  background: linear-gradient(180deg, transparent 50%, #FEFF9C 50%);
+  padding: 0 2px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.highlight-competency:hover {
+  background: linear-gradient(180deg, transparent 40%, #FEFF9C 40%);
+}
+
+.highlight-competency[data-competency="리더십"],
+.highlight-competency[data-competency="주도성"] {
+  background: linear-gradient(180deg, transparent 50%, #BBF7D0 50%);
+}
+
+.highlight-competency[data-competency="리더십"]:hover,
+.highlight-competency[data-competency="주도성"]:hover {
+  background: linear-gradient(180deg, transparent 40%, #BBF7D0 40%);
+}
+
+.highlight-competency[data-competency="문제해결력"],
+.highlight-competency[data-competency="분석력"] {
+  background: linear-gradient(180deg, transparent 50%, #FED7AA 50%);
+}
+
+.highlight-competency[data-competency="협업능력"],
+.highlight-competency[data-competency="소통능력"] {
+  background: linear-gradient(180deg, transparent 50%, #BFDBFE 50%);
+}
+
+/* 스크롤바 숨기기 */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
