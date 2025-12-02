@@ -260,9 +260,11 @@ const ResultCard = ({
   extractedCompetencies = [], 
   experienceTags: propExperienceTags = [], 
   recommendedQuestions: propRecommendedQuestions = [],
-  hardSkills: propHardSkills = [],
-  softSkills: propSoftSkills = [],
-  attitudes: propAttitudes = [],
+  // 새로운 3-tier 구조
+  coreCompetencies: propCoreCompetencies = [],
+  subSkills: propSubSkills = [],
+  growthPoints: propGrowthPoints = [],
+  hrTips: propHrTips = null,
   hrInsight: propHrInsight = '',
   experienceTitle: propExperienceTitle = ''
 }) => {
@@ -272,63 +274,57 @@ const ResultCard = ({
   const { keywords } = analysis;
   const today = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\. /g, '.').replace('.', '');
   
-  // 새로운 3가지 카테고리 사용
-  const hardSkills = propHardSkills;
-  const softSkills = propSoftSkills;
-  const attitudes = propAttitudes;
+  // 새로운 3-tier 구조 사용
+  const coreCompetencies = propCoreCompetencies;
+  const subSkills = propSubSkills;
+  const growthPoints = propGrowthPoints;
+  const hrTips = propHrTips;
   const hrInsight = propHrInsight;
   const experienceTitle = propExperienceTitle || data.TOPIC || '나의 경험';
 
-  // 역량별 색상 매핑 (카테고리별로 그룹화)
-  const getCompetencyColor = (name, category = '') => {
-    // 카테고리별 색상 우선 적용
-    if (category === 'hardSkill') return 'bg-[#E3F2FD] text-[#1565C0]';
-    if (category === 'softSkill') return 'bg-[#FFF3E0] text-[#E65100]';
-    if (category === 'attitude') return 'bg-[#E8F5E9] text-[#2E7D32]';
-    
-    const colorMap = {
-      '리더십': 'bg-[#E8F5E9] text-[#2E7D32]',
-      '문제해결력': 'bg-[#FFF3E0] text-[#E65100]',
-      '소통능력': 'bg-[#E3F2FD] text-[#1565C0]',
-      '협업능력': 'bg-[#F3E5F5] text-[#7B1FA2]',
-      '분석력': 'bg-[#E0F2F1] text-[#00695C]',
-      '기획력': 'bg-[#FFF8E1] text-[#F57F17]',
-      '실행력': 'bg-[#FFEBEE] text-[#C62828]',
-      '창의성': 'bg-[#FCE4EC] text-[#AD1457]',
-      '꼼꼼함': 'bg-[#E1F5FE] text-[#0277BD]',
-      '위기대처': 'bg-[#EFEBE9] text-[#4E342E]',
-      '성장마인드': 'bg-[#E8F5E9] text-[#388E3C]',
-      '전문성': 'bg-[#E3F2FD] text-[#1976D2]',
-      '커뮤니케이션': 'bg-[#E3F2FD] text-[#1565C0]',
-      '전략적사고력': 'bg-[#FFF3E0] text-[#E65100]',
-      '의사결정능력': 'bg-[#F3E5F5] text-[#7B1FA2]',
-      '고객지향성': 'bg-[#E8F5E9] text-[#2E7D32]',
-      '목표달성력': 'bg-[#FFEBEE] text-[#C62828]',
-      '갈등관리': 'bg-[#FFF8E1] text-[#F57F17]',
-      '추진력': 'bg-[#FCE4EC] text-[#AD1457]',
-      '도전정신': 'bg-[#E0F2F1] text-[#00695C]',
-      '정보수집능력': 'bg-[#E1F5FE] text-[#0277BD]',
-      '자기계발': 'bg-[#EFEBE9] text-[#4E342E]',
-      '혁신사고력': 'bg-[#FCE4EC] text-[#AD1457]',
-      '대인관계능력': 'bg-[#E3F2FD] text-[#1565C0]',
-      '수리감각': 'bg-[#FFF3E0] text-[#E65100]',
-      '책임감': 'bg-[#E8F5E9] text-[#2E7D32]',
-      '주도성': 'bg-[#F3E5F5] text-[#7B1FA2]'
-    };
-    return colorMap[name] || 'bg-gray-100 text-gray-700';
-  };
-
-  // 카테고리별 아이콘과 색상
-  const getCategoryStyle = (category) => {
-    switch(category) {
-      case 'hardSkill':
-        return { label: 'Hard Skills', color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200' };
-      case 'softSkill':
-        return { label: 'Soft Skills', color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-200' };
-      case 'attitude':
-        return { label: 'Attitude', color: 'text-green-600', bg: 'bg-green-50', border: 'border-green-200' };
+  // 3-tier 색상 매핑 (형광펜 스타일)
+  const getTierColor = (tier) => {
+    switch(tier) {
+      case 'core':
+        return { 
+          bg: 'bg-red-200/70', 
+          text: 'text-red-900', 
+          border: 'border-red-300',
+          ring: 'ring-red-500',
+          highlight: 'linear-gradient(180deg, transparent 50%, #FCA5A5 50%)',
+          highlightClass: 'highlight-core',
+          label: '🔴 핵심 역량 Top 3'
+        };
+      case 'sub':
+        return { 
+          bg: 'bg-orange-200/70', 
+          text: 'text-orange-900', 
+          border: 'border-orange-300',
+          ring: 'ring-orange-500',
+          highlight: 'linear-gradient(180deg, transparent 50%, #FDBA74 50%)',
+          highlightClass: 'highlight-sub',
+          label: '🟠 파생 역량 Sub Skills'
+        };
+      case 'growth':
+        return { 
+          bg: 'bg-green-200/70', 
+          text: 'text-green-900', 
+          border: 'border-green-300',
+          ring: 'ring-green-500',
+          highlight: 'linear-gradient(180deg, transparent 50%, #86EFAC 50%)',
+          highlightClass: 'highlight-growth',
+          label: '🟢 성장 관점 Reflection'
+        };
       default:
-        return { label: '역량', color: 'text-gray-600', bg: 'bg-gray-50', border: 'border-gray-200' };
+        return { 
+          bg: 'bg-gray-200/70', 
+          text: 'text-gray-900', 
+          border: 'border-gray-300',
+          ring: 'ring-gray-500',
+          highlight: 'linear-gradient(180deg, transparent 50%, #D1D5DB 50%)',
+          highlightClass: 'highlight-default',
+          label: '역량'
+        };
     }
   };
 
@@ -339,95 +335,161 @@ const ResultCard = ({
 
   // AI 추천 자기소개서 문항 생성 (실제 문항 사용)
   const getSuggestedQuestions = () => {
-    // AI에서 추천받은 실제 자소서 문항이 있으면 사용
     if (propRecommendedQuestions && propRecommendedQuestions.length > 0) {
       return propRecommendedQuestions.slice(0, 3);
     }
     
-    // 폴백: 기본 문항 생성
     const questions = [];
-    const mainComp = extractedCompetencies[0]?.name || '역량';
-    const secondComp = extractedCompetencies[1]?.name || '협업';
+    const mainComp = coreCompetencies[0]?.nameKo || extractedCompetencies[0]?.name || '역량';
     
     questions.push(`Q. ${data.TOPIC || '해당 경험'}에서 가장 어려웠던 순간과 이를 어떻게 극복했는지 구체적으로 설명해주세요.`);
     questions.push(`Q. 본인의 ${mainComp} 역량이 드러난 경험을 STAR 기법으로 설명해주세요.`);
-    if (extractedCompetencies.length > 1) {
-      questions.push(`Q. ${secondComp}을(를) 발휘하여 팀에 기여한 경험을 알려주세요.`);
-    }
     return questions;
   };
 
-  // 역량 설명 생성
-  const getCompetencyDescription = (competency) => {
-    const descriptions = {
-      '리더십': '조직을 이끌고 팀원들에게 동기부여하며 목표를 달성하는 능력',
-      '문제해결력': '문제의 원인을 분석하고 창의적인 해결책을 제시하는 능력',
-      '소통능력': '타인과 효과적으로 의사소통하고 협력하는 능력',
-      '협업능력': '팀원들과 함께 시너지를 내며 공동의 목표를 달성하는 능력',
-      '분석력': '데이터와 정보를 체계적으로 분석하여 인사이트를 도출하는 능력',
-      '기획력': '아이디어를 구체화하고 실행 계획을 수립하는 능력',
-      '실행력': '계획을 신속하게 실행에 옮기고 완수하는 능력',
-      '창의성': '새롭고 독창적인 아이디어를 발상하는 능력',
-      '꼼꼼함': '세부사항을 놓치지 않고 정확하게 처리하는 능력',
-      '위기대처': '돌발 상황에서 침착하게 대응하는 능력',
-      '성장마인드': '지속적으로 배우고 발전하려는 태도',
-      '전문성': '특정 분야에서 깊은 지식과 기술을 보유한 능력'
-    };
-    return descriptions[competency?.name] || competency?.details?.[0]?.reason || '';
-  };
-
-  // 텍스트에서 역량 키워드 하이라이트 처리
-  const highlightCompetencies = (text) => {
-    if (!text || extractedCompetencies.length === 0) return text;
+  // 모든 역량에서 evidence 및 highlightKeywords 수집
+  const getAllEvidence = () => {
+    const evidenceList = [];
     
-    let highlightedText = text;
-    
-    // 모든 역량의 근거 문장들을 수집
-    const evidenceSentences = [];
-    extractedCompetencies.forEach(comp => {
-      if (comp.details) {
-        comp.details.forEach(detail => {
-          if (detail.sentence && detail.sentence.length > 5) {
-            evidenceSentences.push({
-              sentence: detail.sentence,
-              competency: comp.name,
-              color: getCompetencyColor(comp.name)
-            });
-          }
+    // Core Competencies (Red)
+    coreCompetencies.forEach(comp => {
+      if (comp.evidence || comp.highlightKeywords?.length > 0) {
+        evidenceList.push({
+          text: comp.evidence || '',
+          keywords: comp.highlightKeywords || [],
+          tier: 'core',
+          name: comp.nameKo || comp.name,
+          color: getTierColor('core')
         });
       }
     });
     
-    // 긴 문장부터 매칭 (짧은 문장이 긴 문장 내에 포함되는 경우 방지)
-    evidenceSentences.sort((a, b) => b.sentence.length - a.sentence.length);
-    
-    // 각 근거 문장을 하이라이트
-    evidenceSentences.forEach(({ sentence, competency, color }) => {
-      const escapedSentence = sentence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(`(${escapedSentence})`, 'gi');
-      highlightedText = highlightedText.replace(regex, `<mark data-competency="${competency}" class="highlight-competency ${color} px-1 py-0.5 rounded">$1</mark>`);
+    // Sub Skills (Orange)
+    subSkills.forEach(comp => {
+      if (comp.evidence || comp.highlightKeywords?.length > 0) {
+        evidenceList.push({
+          text: comp.evidence || '',
+          keywords: comp.highlightKeywords || [],
+          tier: 'sub',
+          name: comp.nameKo || comp.name,
+          color: getTierColor('sub')
+        });
+      }
     });
     
-    return highlightedText;
+    // Growth Points (Green)
+    growthPoints.forEach(comp => {
+      if (comp.evidence || comp.highlightKeywords?.length > 0) {
+        evidenceList.push({
+          text: comp.evidence || '',
+          keywords: comp.highlightKeywords || [],
+          tier: 'growth',
+          name: comp.nameKo || comp.name,
+          color: getTierColor('growth')
+        });
+      }
+    });
+    
+    return evidenceList;
   };
 
-  // 역량별 하이라이트 색상 (배경색 기준)
-  const getCompetencyHighlightColor = (name) => {
-    const colorMap = {
-      '리더십': '#E8F5E9',
-      '문제해결력': '#FFF3E0',
-      '소통능력': '#E3F2FD',
-      '협업능력': '#F3E5F5',
-      '분석력': '#E0F2F1',
-      '기획력': '#FFF8E1',
-      '실행력': '#FFEBEE',
-      '창의성': '#FCE4EC',
-      '꼼꼼함': '#E1F5FE',
-      '위기대처': '#EFEBE9',
-      '성장마인드': '#E8F5E9',
-      '전문성': '#E3F2FD'
-    };
-    return colorMap[name] || '#F3F4F6';
+  // 텍스트에서 역량별 문장 하이라이트 (각 카테고리당 다른 색상)
+  const highlightCompetencies = (text) => {
+    if (!text) return text;
+    
+    let highlightedText = text;
+    
+    // 각 카테고리별로 직접 처리 (tier 색상 보장)
+    const highlights = [];
+    
+    // 1. Core Competencies → hl-core (빨강)
+    if (coreCompetencies && coreCompetencies.length > 0) {
+      coreCompetencies.forEach(comp => {
+        if (comp.evidence && comp.evidence.length > 5) {
+          highlights.push({ sentence: comp.evidence, tier: 'core', name: comp.name });
+        }
+      });
+    }
+    
+    // 2. Sub Skills → hl-sub (주황)
+    if (subSkills && subSkills.length > 0) {
+      subSkills.forEach(comp => {
+        if (comp.evidence && comp.evidence.length > 5) {
+          highlights.push({ sentence: comp.evidence, tier: 'sub', name: comp.name });
+        }
+      });
+    }
+    
+    // 3. Growth Points → hl-growth (초록)
+    if (growthPoints && growthPoints.length > 0) {
+      growthPoints.forEach(comp => {
+        if (comp.evidence && comp.evidence.length > 5) {
+          highlights.push({ sentence: comp.evidence, tier: 'growth', name: comp.name });
+        }
+      });
+    }
+    
+    console.log('=== 하이라이트 디버그 ===');
+    console.log('highlights:', highlights);
+    
+    // AI 추출된 역량이 있으면 해당 evidence로 하이라이트
+    if (highlights.length > 0) {
+      // 긴 문장부터 처리 (짧은 문장이 긴 문장의 일부일 수 있음)
+      highlights.sort((a, b) => b.sentence.length - a.sentence.length);
+      
+      highlights.forEach(({ sentence, tier }) => {
+        // 이미 하이라이트된 텍스트인지 확인
+        if (highlightedText.includes(`>${sentence}<`)) return;
+        
+        // 문장이 텍스트에 존재하는지 확인
+        if (highlightedText.includes(sentence)) {
+          highlightedText = highlightedText.replace(
+            sentence, 
+            `<mark class="hl-${tier}">${sentence}</mark>`
+          );
+          console.log(`✅ ${tier}: "${sentence.slice(0, 30)}..." 하이라이트 성공`);
+        } else {
+          console.log(`❌ ${tier}: "${sentence.slice(0, 30)}..." 원문에서 찾지 못함`);
+        }
+      });
+      return highlightedText;
+    }
+    
+    // 폴백: keywords 기반으로 각 역량당 1문장씩 하이라이트
+    if (keywords && keywords.length > 0) {
+      const sentences = text.split(/(?<=[.!?다요])\s*/);
+      const usedSentences = new Set();
+      
+      keywords.slice(0, 3).forEach((comp, idx) => {
+        const tier = idx === 0 ? 'core' : idx === 1 ? 'sub' : 'growth';
+        
+        if (comp.keywords) {
+          // 해당 역량 키워드가 가장 많이 포함된 문장 1개만 선택
+          let bestSentence = null;
+          let bestScore = 0;
+          
+          sentences.forEach(sentence => {
+            if (sentence.length < 10 || usedSentences.has(sentence)) return;
+            
+            const score = comp.keywords.filter(kw => sentence.includes(kw)).length;
+            if (score > bestScore) {
+              bestScore = score;
+              bestSentence = sentence;
+            }
+          });
+          
+          if (bestSentence && bestScore > 0) {
+            usedSentences.add(bestSentence);
+            highlightedText = highlightedText.replace(
+              bestSentence,
+              `<mark class="hl-${tier}">${bestSentence}</mark>`
+            );
+          }
+        }
+      });
+    }
+    
+    return highlightedText;
   };
 
   // 카드 미리보기 (리스트용)
@@ -497,107 +559,135 @@ const ResultCard = ({
 
             {/* 오른쪽: 역량 키워드 & AI 분석 */}
             <div className="md:w-1/2 flex flex-col gap-6">
-              {/* AI가 추출한 핵심 역량 - 3가지 카테고리 */}
+              {/* AI가 추출한 핵심 역량 - 3-tier 구조 */}
               <div>
                 <h4 className="text-sm font-bold text-[#111] mb-3 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[#00C781]" />
-                  AI가 분석한 핵심 역량
+                  AI가 분석한 역량 키워드
                 </h4>
                 
-                {/* Hard Skills */}
-                {hardSkills.length > 0 && (
-                  <div className="mb-3">
-                    <p className="text-[10px] font-bold text-blue-600 mb-1.5 uppercase tracking-wider">Hard Skills</p>
+                {/* 🔴 핵심 역량 Top 3 (Core Competencies) */}
+                {coreCompetencies.length > 0 && (
+                  <div className="mb-4">
+                    <p className="text-[10px] font-bold text-red-600 mb-2 uppercase tracking-wider flex items-center gap-1">
+                      🔴 핵심 역량 Top 3
+                    </p>
                     <div className="flex flex-wrap gap-1.5">
-                      {hardSkills.map((skill, i) => (
+                      {coreCompetencies.map((comp, i) => (
                         <button
                           key={i}
-                          onClick={() => setSelectedCompetency(selectedCompetency?.name === skill.nameKo ? null : { 
-                            name: skill.nameKo || skill.name, 
-                            category: 'hardSkill',
-                            details: [{ sentence: skill.evidence, reason: 'Hard Skill' }]
+                          onClick={() => setSelectedCompetency(selectedCompetency?.name === comp.nameKo ? null : { 
+                            name: comp.nameKo || comp.name, 
+                            tier: 'core',
+                            evidence: comp.evidence
                           })}
-                          className={`text-xs px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer border bg-blue-50 text-blue-700 border-blue-200 ${
-                            selectedCompetency?.name === skill.nameKo ? 'ring-2 ring-offset-1 ring-blue-500 scale-105' : ''
+                          className={`text-xs px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer border bg-red-50 text-red-700 border-red-200 hover:bg-red-100 ${
+                            selectedCompetency?.name === comp.nameKo ? 'ring-2 ring-offset-1 ring-red-500 scale-105' : ''
                           }`}
                         >
-                          {skill.nameKo || skill.name}
+                          {comp.nameKo || comp.name}
                         </button>
                       ))}
                     </div>
                   </div>
                 )}
                 
-                {/* Soft Skills */}
-                {softSkills.length > 0 && (
-                  <div className="mb-3">
-                    <p className="text-[10px] font-bold text-orange-600 mb-1.5 uppercase tracking-wider">Soft Skills</p>
+                {/* 🟠 파생 역량 Sub Skills */}
+                {subSkills.length > 0 && (
+                  <div className="mb-4">
+                    <p className="text-[10px] font-bold text-orange-600 mb-2 uppercase tracking-wider flex items-center gap-1">
+                      🟠 파생 역량 Sub Skills
+                    </p>
                     <div className="flex flex-wrap gap-1.5">
-                      {softSkills.map((skill, i) => (
+                      {subSkills.map((comp, i) => (
                         <button
                           key={i}
-                          onClick={() => setSelectedCompetency(selectedCompetency?.name === skill.nameKo ? null : { 
-                            name: skill.nameKo || skill.name, 
-                            category: 'softSkill',
-                            details: [{ sentence: skill.evidence, reason: 'Soft Skill' }]
+                          onClick={() => setSelectedCompetency(selectedCompetency?.name === comp.nameKo ? null : { 
+                            name: comp.nameKo || comp.name, 
+                            tier: 'sub',
+                            evidence: comp.evidence
                           })}
-                          className={`text-xs px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer border bg-orange-50 text-orange-700 border-orange-200 ${
-                            selectedCompetency?.name === skill.nameKo ? 'ring-2 ring-offset-1 ring-orange-500 scale-105' : ''
+                          className={`text-xs px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer border bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100 ${
+                            selectedCompetency?.name === comp.nameKo ? 'ring-2 ring-offset-1 ring-orange-500 scale-105' : ''
                           }`}
                         >
-                          {skill.nameKo || skill.name}
+                          {comp.nameKo || comp.name}
                         </button>
                       ))}
                     </div>
                   </div>
                 )}
                 
-                {/* Attitudes */}
-                {attitudes.length > 0 && (
-                  <div className="mb-3">
-                    <p className="text-[10px] font-bold text-green-600 mb-1.5 uppercase tracking-wider">Attitude</p>
+                {/* 🟢 성장 관점 Reflection */}
+                {growthPoints.length > 0 && (
+                  <div className="mb-4">
+                    <p className="text-[10px] font-bold text-green-600 mb-2 uppercase tracking-wider flex items-center gap-1">
+                      🟢 성장 관점 Reflection
+                    </p>
                     <div className="flex flex-wrap gap-1.5">
-                      {attitudes.map((att, i) => (
+                      {growthPoints.map((comp, i) => (
                         <button
                           key={i}
-                          onClick={() => setSelectedCompetency(selectedCompetency?.name === att.nameKo ? null : { 
-                            name: att.nameKo || att.name, 
-                            category: 'attitude',
-                            details: [{ sentence: att.evidence, reason: 'Attitude' }]
+                          onClick={() => setSelectedCompetency(selectedCompetency?.name === comp.nameKo ? null : { 
+                            name: comp.nameKo || comp.name, 
+                            tier: 'growth',
+                            evidence: comp.evidence
                           })}
-                          className={`text-xs px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer border bg-green-50 text-green-700 border-green-200 ${
-                            selectedCompetency?.name === att.nameKo ? 'ring-2 ring-offset-1 ring-green-500 scale-105' : ''
+                          className={`text-xs px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer border bg-green-50 text-green-700 border-green-200 hover:bg-green-100 ${
+                            selectedCompetency?.name === comp.nameKo ? 'ring-2 ring-offset-1 ring-green-500 scale-105' : ''
                           }`}
                         >
-                          {att.nameKo || att.name}
+                          {comp.nameKo || comp.name}
                         </button>
                       ))}
                     </div>
                   </div>
                 )}
                 
-                {/* 기존 역량이 있는 경우 (폴백) */}
-                {hardSkills.length === 0 && softSkills.length === 0 && attitudes.length === 0 && (
+                {/* 역량이 없는 경우 (폴백) */}
+                {coreCompetencies.length === 0 && subSkills.length === 0 && growthPoints.length === 0 && (
                   <div className="flex flex-wrap gap-2">
-                    {displayCompetencies.slice(0, 4).map((comp, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setSelectedCompetency(selectedCompetency?.name === comp.name ? null : comp)}
-                        className={`text-xs px-4 py-2 rounded-xl font-bold transition-all cursor-pointer border ${
-                          selectedCompetency?.name === comp.name 
-                            ? 'ring-2 ring-offset-1 ring-[#00C781] scale-105'
-                            : ''
-                        } ${getCompetencyColor(comp.name, comp.category)}`}
-                      >
-                        {comp.name}
-                      </button>
+                    {keywords.slice(0, 4).map((k, i) => (
+                      <span key={i} className={`text-xs px-4 py-2 rounded-xl font-bold ${k.color}`}>
+                        {k.label}
+                      </span>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* HR Insight (새로 추가) */}
-              {hrInsight && (
+              {/* 💡 활용 전략 Tip */}
+              {hrTips && (
+                <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 border border-purple-100">
+                  <h4 className="text-sm font-bold text-[#111] mb-3 flex items-center gap-2">
+                    <Lightbulb className="w-4 h-4 text-purple-600" />
+                    💡 활용 전략 Tip
+                  </h4>
+                  <div className="space-y-2">
+                    {hrTips.strength && (
+                      <div className="flex items-start gap-2">
+                        <span className="text-green-500 mt-0.5">✓</span>
+                        <div>
+                          <p className="text-xs font-bold text-green-700 mb-0.5">장점 부각</p>
+                          <p className="text-sm text-gray-600">{hrTips.strength}</p>
+                        </div>
+                      </div>
+                    )}
+                    {hrTips.improvement && (
+                      <div className="flex items-start gap-2">
+                        <span className="text-orange-500 mt-0.5">!</span>
+                        <div>
+                          <p className="text-xs font-bold text-orange-700 mb-0.5">보완점 언급</p>
+                          <p className="text-sm text-gray-600">{hrTips.improvement}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* HR Insight (hrTips가 없을 때만 표시) */}
+              {!hrTips && hrInsight && (
                 <div>
                   <h4 className="text-sm font-bold text-[#111] mb-3 flex items-center gap-2">
                     <Target className="w-4 h-4 text-purple-600" />
@@ -605,16 +695,6 @@ const ResultCard = ({
                   </h4>
                   <p className="text-sm text-gray-600 leading-relaxed bg-purple-50 p-4 rounded-xl border border-purple-100">
                     {hrInsight}
-                  </p>
-                </div>
-              )}
-
-              {/* AI 분석 요약 (HR Insight가 없을 때만 표시) */}
-              {!hrInsight && (
-                <div>
-                  <h4 className="text-sm font-bold text-[#111] mb-3">AI 분석 요약</h4>
-                  <p className="text-sm text-gray-600 leading-relaxed bg-gray-50 p-4 rounded-xl">
-                    {aiSummary || '경험을 분석한 결과, 위의 핵심 역량이 도출되었습니다. 자세히 보기를 통해 어떤 문장에서 역량이 추출되었는지 확인해보세요.'}
                   </p>
                 </div>
               )}
@@ -636,11 +716,11 @@ const ResultCard = ({
           {/* 선택된 역량 상세 패널 */}
           {selectedCompetency && (
             <div className="mx-8 mb-8 bg-gray-50 rounded-2xl overflow-hidden animate-fade-in">
-              <div className={`px-5 py-4 ${getCompetencyColor(selectedCompetency.name)}`}>
+              <div className={`px-5 py-4 ${getTierColor(selectedCompetency.tier).bg} ${getTierColor(selectedCompetency.tier).text}`}>
                 <div className="flex items-center justify-between">
                   <div>
                     <h4 className="text-lg font-bold">{selectedCompetency.name}</h4>
-                    <p className="text-xs opacity-80 mt-1">{getCompetencyDescription(selectedCompetency)}</p>
+                    <p className="text-xs opacity-80 mt-1">{getTierColor(selectedCompetency.tier).label}</p>
                   </div>
                   <button 
                     onClick={() => setSelectedCompetency(null)}
@@ -656,19 +736,12 @@ const ResultCard = ({
                   이 역량이 발견된 근거
                 </p>
                 <div className="space-y-3 max-h-48 overflow-y-auto">
-                  {selectedCompetency.details && selectedCompetency.details.length > 0 ? (
-                    selectedCompetency.details.map((detail, idx) => (
-                      <div key={idx} className="bg-white rounded-xl p-4 border-l-4 border-[#00C781]">
-                        <p className="text-sm text-gray-700 leading-relaxed font-medium">
-                          "{detail.sentence}"
-                        </p>
-                        {detail.reason && (
-                          <p className="text-xs text-gray-500 mt-2 italic">
-                            💡 {detail.reason}
-                          </p>
-                        )}
-                      </div>
-                    ))
+                  {selectedCompetency.evidence ? (
+                    <div className={`bg-white rounded-xl p-4 border-l-4 ${getTierColor(selectedCompetency.tier).border}`}>
+                      <p className="text-sm text-gray-700 leading-relaxed font-medium">
+                        "{selectedCompetency.evidence}"
+                      </p>
+                    </div>
                   ) : (
                     <p className="text-sm text-gray-400">자세히 보기에서 근거 문장을 확인하세요.</p>
                   )}
@@ -715,11 +788,24 @@ const ResultCard = ({
         </button>
         <h2 className="text-2xl md:text-3xl font-bold text-[#111]">경험 분석이 완료되었습니다!</h2>
         <p className="text-sm text-gray-500 mt-2">AI가 발견한 지원자님의 숨겨진 역량을 확인해보세요.</p>
+        
+        {/* 색상 범례 */}
+        <div className="flex justify-center gap-4 mt-4">
+          <span className="text-xs flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded bg-red-200"></span> 핵심 역량
+          </span>
+          <span className="text-xs flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded bg-orange-200"></span> 파생 역량
+          </span>
+          <span className="text-xs flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded bg-green-200"></span> 성장 관점
+          </span>
+        </div>
       </div>
 
       {/* 2단 레이아웃 */}
       <div className="flex flex-col lg:flex-row gap-6">
-        {/* 왼쪽: 경험 상세 분석 */}
+        {/* 왼쪽: 경험 상세 분석 (하이라이트 적용) */}
         <div className="lg:w-2/3">
           <div className="bg-white rounded-2xl shadow-lg p-6 h-full">
             <h4 className="text-base font-bold text-[#111] mb-4 flex items-center gap-2">
@@ -727,49 +813,108 @@ const ResultCard = ({
               경험 상세 분석
             </h4>
             
-            {/* 역량 태그 - 3가지 카테고리 */}
+            {/* 역량 태그 - 3-tier 구조 (클릭하면 해당 하이라이트로 스크롤) */}
             <div className="flex flex-wrap gap-2 mb-6">
-              {hardSkills.slice(0, 2).map((skill, idx) => (
-                <span key={`h-${idx}`} className="text-xs px-3 py-1.5 rounded-full font-bold bg-blue-50 text-blue-700">
-                  #{skill.nameKo || skill.name}
+              {coreCompetencies.slice(0, 2).map((comp, idx) => (
+                <span 
+                  key={`c-${idx}`} 
+                  className="text-xs px-3 py-1.5 rounded-full font-bold bg-red-200/70 text-red-900 cursor-pointer hover:bg-red-300/70 transition-colors"
+                  title="빨간색 형광펜으로 표시됨"
+                >
+                  #{comp.nameKo || comp.name}
                 </span>
               ))}
-              {softSkills.slice(0, 2).map((skill, idx) => (
-                <span key={`s-${idx}`} className="text-xs px-3 py-1.5 rounded-full font-bold bg-orange-50 text-orange-700">
-                  #{skill.nameKo || skill.name}
+              {subSkills.slice(0, 2).map((comp, idx) => (
+                <span 
+                  key={`s-${idx}`} 
+                  className="text-xs px-3 py-1.5 rounded-full font-bold bg-orange-200/70 text-orange-900 cursor-pointer hover:bg-orange-300/70 transition-colors"
+                  title="주황색 형광펜으로 표시됨"
+                >
+                  #{comp.nameKo || comp.name}
                 </span>
               ))}
-              {attitudes.slice(0, 1).map((att, idx) => (
-                <span key={`a-${idx}`} className="text-xs px-3 py-1.5 rounded-full font-bold bg-green-50 text-green-700">
-                  #{att.nameKo || att.name}
+              {growthPoints.slice(0, 1).map((comp, idx) => (
+                <span 
+                  key={`g-${idx}`} 
+                  className="text-xs px-3 py-1.5 rounded-full font-bold bg-green-200/70 text-green-900 cursor-pointer hover:bg-green-300/70 transition-colors"
+                  title="초록색 형광펜으로 표시됨"
+                >
+                  #{comp.nameKo || comp.name}
                 </span>
               ))}
-              {/* 폴백 */}
-              {hardSkills.length === 0 && softSkills.length === 0 && attitudes.length === 0 && 
-                displayCompetencies.slice(0, 4).map((comp, idx) => (
-                  <span key={idx} className={`text-xs px-3 py-1.5 rounded-full font-bold ${getCompetencyColor(comp.name)}`}>
-                    #{comp.name}
-                  </span>
-                ))
+              {/* 폴백: 기존 키워드 분석 결과 사용 */}
+              {coreCompetencies.length === 0 && subSkills.length === 0 && growthPoints.length === 0 && 
+                keywords.slice(0, 3).map((k, idx) => {
+                  const tierClass = idx === 0 
+                    ? 'bg-red-200/70 text-red-900' 
+                    : idx === 1 
+                    ? 'bg-orange-200/70 text-orange-900' 
+                    : 'bg-green-200/70 text-green-900';
+                  const tierName = idx === 0 ? '핵심' : idx === 1 ? '파생' : '성장';
+                  return (
+                    <span 
+                      key={idx} 
+                      className={`text-xs px-3 py-1.5 rounded-full font-bold cursor-pointer hover:opacity-80 transition-colors ${tierClass}`}
+                      title={`${tierName} 역량 - 형광펜으로 표시됨`}
+                    >
+                      #{k.label}
+                    </span>
+                  );
+                })
               }
             </div>
 
-            {/* 경험 내용 */}
-            <div className="space-y-4 text-sm text-gray-700 leading-relaxed">
+            {/* 경험 내용 (하이라이트 적용) */}
+            <div className="space-y-4 text-sm text-gray-700 leading-relaxed experience-content">
               {STAR_STEPS.slice(1).map(step => {
                 const content = data[step.id] || '';
                 if (!content) return null;
                 
+                const highlightedContent = highlightCompetencies(content);
+                
                 return (
-                  <div key={step.id} className="whitespace-pre-wrap">
-                    {content}
+                  <div key={step.id} className="mb-4">
+                    <p className="text-xs font-bold text-gray-400 mb-1 uppercase">{step.label}</p>
+                    <div 
+                      className="whitespace-pre-wrap leading-7"
+                      dangerouslySetInnerHTML={{ __html: highlightedContent }}
+                    />
                   </div>
                 );
               })}
             </div>
 
-            {/* HR Insight */}
-            {(hrInsight || aiSummary) && (
+            {/* 활용 전략 Tip */}
+            {hrTips && (
+              <div className="mt-6 bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 border border-purple-100">
+                <p className="text-xs font-bold text-purple-600 mb-3 flex items-center gap-1">
+                  <Lightbulb className="w-3 h-3" /> 💡 활용 전략 Tip
+                </p>
+                <div className="space-y-2">
+                  {hrTips.strength && (
+                    <div className="flex items-start gap-2">
+                      <span className="text-green-500">✓</span>
+                      <div>
+                        <span className="text-xs font-bold text-green-700">장점 부각: </span>
+                        <span className="text-sm text-gray-700">{hrTips.strength}</span>
+                      </div>
+                    </div>
+                  )}
+                  {hrTips.improvement && (
+                    <div className="flex items-start gap-2">
+                      <span className="text-orange-500">!</span>
+                      <div>
+                        <span className="text-xs font-bold text-orange-700">보완점 언급: </span>
+                        <span className="text-sm text-gray-700">{hrTips.improvement}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* HR Insight (hrTips가 없을 때만) */}
+            {!hrTips && (hrInsight || aiSummary) && (
               <div className="mt-6 bg-purple-50 rounded-xl p-4 border-l-4 border-purple-500">
                 <p className="text-xs font-bold text-purple-600 mb-2 flex items-center gap-1">
                   <Target className="w-3 h-3" /> HR Insight
@@ -784,49 +929,49 @@ const ResultCard = ({
 
         {/* 오른쪽: 추출된 역량 & 추천 자소서 */}
         <div className="lg:w-1/3 space-y-6">
-          {/* 추출된 직무 키워드 - 3가지 카테고리 */}
+          {/* 추출된 직무 키워드 - 3-tier 구조 */}
           <div className="bg-white rounded-2xl shadow-lg p-6">
             <h4 className="text-base font-bold text-[#111] mb-4 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-[#00C781]" />
-              추출된 직무 키워드
+              추출된 역량 키워드
             </h4>
             
-            {/* Hard Skills */}
-            {hardSkills.length > 0 && (
+            {/* 🔴 핵심 역량 Top 3 */}
+            {coreCompetencies.length > 0 && (
               <div className="mb-4">
-                <p className="text-[10px] font-bold text-blue-600 mb-2 uppercase tracking-wider">Hard Skills</p>
+                <p className="text-[10px] font-bold text-red-600 mb-2 uppercase tracking-wider">🔴 핵심 역량 Top 3</p>
                 <div className="flex flex-wrap gap-2">
-                  {hardSkills.map((skill, idx) => (
-                    <span key={idx} className="text-sm px-3 py-1.5 rounded-lg font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                      {skill.nameKo || skill.name}
+                  {coreCompetencies.map((comp, idx) => (
+                    <span key={idx} className="text-sm px-3 py-1.5 rounded-lg font-bold bg-red-50 text-red-700 border border-red-200">
+                      {comp.nameKo || comp.name}
                     </span>
                   ))}
                 </div>
               </div>
             )}
             
-            {/* Soft Skills */}
-            {softSkills.length > 0 && (
+            {/* 🟠 파생 역량 Sub Skills */}
+            {subSkills.length > 0 && (
               <div className="mb-4">
-                <p className="text-[10px] font-bold text-orange-600 mb-2 uppercase tracking-wider">Soft Skills</p>
+                <p className="text-[10px] font-bold text-orange-600 mb-2 uppercase tracking-wider">🟠 파생 역량 Sub Skills</p>
                 <div className="flex flex-wrap gap-2">
-                  {softSkills.map((skill, idx) => (
+                  {subSkills.map((comp, idx) => (
                     <span key={idx} className="text-sm px-3 py-1.5 rounded-lg font-bold bg-orange-50 text-orange-700 border border-orange-200">
-                      {skill.nameKo || skill.name}
+                      {comp.nameKo || comp.name}
                     </span>
                   ))}
                 </div>
               </div>
             )}
             
-            {/* Attitudes */}
-            {attitudes.length > 0 && (
+            {/* 🟢 성장 관점 Reflection */}
+            {growthPoints.length > 0 && (
               <div className="mb-4">
-                <p className="text-[10px] font-bold text-green-600 mb-2 uppercase tracking-wider">Attitude</p>
+                <p className="text-[10px] font-bold text-green-600 mb-2 uppercase tracking-wider">🟢 성장 관점 Reflection</p>
                 <div className="flex flex-wrap gap-2">
-                  {attitudes.map((att, idx) => (
+                  {growthPoints.map((comp, idx) => (
                     <span key={idx} className="text-sm px-3 py-1.5 rounded-lg font-bold bg-green-50 text-green-700 border border-green-200">
-                      {att.nameKo || att.name}
+                      {comp.nameKo || comp.name}
                     </span>
                   ))}
                 </div>
@@ -834,11 +979,11 @@ const ResultCard = ({
             )}
             
             {/* 기존 역량 폴백 */}
-            {hardSkills.length === 0 && softSkills.length === 0 && attitudes.length === 0 && (
+            {coreCompetencies.length === 0 && subSkills.length === 0 && growthPoints.length === 0 && (
               <div className="flex flex-wrap gap-2">
-                {displayCompetencies.map((comp, idx) => (
-                  <span key={idx} className={`text-sm px-4 py-2 rounded-xl font-bold border ${getCompetencyColor(comp.name, comp.category)}`}>
-                    {comp.name}
+                {keywords.map((k, idx) => (
+                  <span key={idx} className={`text-sm px-4 py-2 rounded-xl font-bold border ${k.color}`}>
+                    {k.label}
                   </span>
                 ))}
               </div>
@@ -960,10 +1105,11 @@ export default function JobPrepLog() {
   const [experienceTags, setExperienceTags] = useState([]);
   const [recommendedQuestions, setRecommendedQuestions] = useState([]);
   const [invalidExperience, setInvalidExperience] = useState({ reason: '', suggestion: '' });
-  // 새로운 3가지 카테고리 역량 state
-  const [hardSkills, setHardSkills] = useState([]);
-  const [softSkills, setSoftSkills] = useState([]);
-  const [attitudes, setAttitudes] = useState([]);
+  // 새로운 3-tier 역량 구조 state
+  const [coreCompetencies, setCoreCompetencies] = useState([]);
+  const [subSkills, setSubSkills] = useState([]);
+  const [growthPoints, setGrowthPoints] = useState([]);
+  const [hrTips, setHrTips] = useState(null);
   const [hrInsight, setHrInsight] = useState('');
   const [experienceTitle, setExperienceTitle] = useState('');
   const useAI = true; // AI 응답 사용 여부 (필요시 설정으로 변경 가능)
@@ -1032,15 +1178,18 @@ export default function JobPrepLog() {
         if (summaryResult.recommendedQuestions && summaryResult.recommendedQuestions.length > 0) {
           setRecommendedQuestions(summaryResult.recommendedQuestions);
         }
-        // 새로운 3가지 카테고리 역량 저장
-        if (summaryResult.hardSkills) {
-          setHardSkills(summaryResult.hardSkills);
+        // 새로운 3-tier 역량 구조 저장
+        if (summaryResult.coreCompetencies) {
+          setCoreCompetencies(summaryResult.coreCompetencies);
         }
-        if (summaryResult.softSkills) {
-          setSoftSkills(summaryResult.softSkills);
+        if (summaryResult.subSkills) {
+          setSubSkills(summaryResult.subSkills);
         }
-        if (summaryResult.attitudes) {
-          setAttitudes(summaryResult.attitudes);
+        if (summaryResult.growthPoints) {
+          setGrowthPoints(summaryResult.growthPoints);
+        }
+        if (summaryResult.hrTips) {
+          setHrTips(summaryResult.hrTips);
         }
         if (summaryResult.hrInsight) {
           setHrInsight(summaryResult.hrInsight);
@@ -1191,15 +1340,18 @@ export default function JobPrepLog() {
             if (summaryResult.recommendedQuestions && summaryResult.recommendedQuestions.length > 0) {
               setRecommendedQuestions(summaryResult.recommendedQuestions);
             }
-            // 새로운 3가지 카테고리 역량 저장
-            if (summaryResult.hardSkills) {
-              setHardSkills(summaryResult.hardSkills);
+            // 새로운 3-tier 역량 구조 저장
+            if (summaryResult.coreCompetencies) {
+              setCoreCompetencies(summaryResult.coreCompetencies);
             }
-            if (summaryResult.softSkills) {
-              setSoftSkills(summaryResult.softSkills);
+            if (summaryResult.subSkills) {
+              setSubSkills(summaryResult.subSkills);
             }
-            if (summaryResult.attitudes) {
-              setAttitudes(summaryResult.attitudes);
+            if (summaryResult.growthPoints) {
+              setGrowthPoints(summaryResult.growthPoints);
+            }
+            if (summaryResult.hrTips) {
+              setHrTips(summaryResult.hrTips);
             }
             if (summaryResult.hrInsight) {
               setHrInsight(summaryResult.hrInsight);
@@ -1248,10 +1400,11 @@ export default function JobPrepLog() {
     setExperienceTags([]);
     setRecommendedQuestions([]);
     setInvalidExperience({ reason: '', suggestion: '' });
-    // 새로운 3가지 카테고리 역량 초기화
-    setHardSkills([]);
-    setSoftSkills([]);
-    setAttitudes([]);
+    // 새로운 3-tier 역량 구조 초기화
+    setCoreCompetencies([]);
+    setSubSkills([]);
+    setGrowthPoints([]);
+    setHrTips(null);
     setHrInsight('');
     setExperienceTitle('');
   };
@@ -1446,9 +1599,10 @@ export default function JobPrepLog() {
               extractedCompetencies={extractedCompetencies}
               experienceTags={experienceTags}
               recommendedQuestions={recommendedQuestions}
-              hardSkills={hardSkills}
-              softSkills={softSkills}
-              attitudes={attitudes}
+              coreCompetencies={coreCompetencies}
+              subSkills={subSkills}
+              growthPoints={growthPoints}
+              hrTips={hrTips}
               hrInsight={hrInsight}
               experienceTitle={experienceTitle}
             />

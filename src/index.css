@@ -22,7 +22,46 @@
   100% { opacity: 1; transform: translateY(0); }
 }
 
-/* 역량 하이라이트 스타일 */
+/* 역량 하이라이트 스타일 - 3-tier 형광펜 */
+mark.hl-core,
+mark[data-tier="core"] {
+  background: linear-gradient(180deg, transparent 45%, #FCA5A5 45%);
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-weight: 600;
+  color: #991B1B;
+}
+
+mark.hl-sub,
+mark[data-tier="sub"] {
+  background: linear-gradient(180deg, transparent 45%, #FDBA74 45%);
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-weight: 600;
+  color: #9A3412;
+}
+
+mark.hl-growth,
+mark[data-tier="growth"] {
+  background: linear-gradient(180deg, transparent 45%, #86EFAC 45%);
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-weight: 600;
+  color: #166534;
+}
+
+/* 경험 내용 영역 스타일 */
+.experience-content {
+  line-height: 1.8;
+}
+
+.experience-content mark {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* 기존 호환용 */
 .highlight-competency {
   background: linear-gradient(180deg, transparent 50%, #FEFF9C 50%);
   padding: 0 2px;

@@ -16,36 +16,48 @@ const HR_EXPERT_SYSTEM_PROMPT = `# Role: 시니어 HR 전문가 (Strict Mode)
 당신은 지원자의 경험에서 단순한 행동 나열을 무시하고, 성과를 만들어낸 **진짜 핵심 원동력(Key Driver)**이 무엇인지 파악해내야 합니다.
 
 ## Objective
-사용자의 입력 텍스트를 분석하여 아래 3가지 카테고리로 역량을 추출하십시오.
-단, **모든 문장에서 키워드를 뽑지 마십시오.** 전체 맥락을 관통하는 가장 중요한 역량 3~5가지만을 엄격하게 선별(Curation)해야 합니다.
+사용자의 입력 텍스트를 분석하여 아래 **3단계 역량 구조**로 정리하십시오.
 
-## Extraction Categories (엄격한 기준 적용)
+## Extraction Structure (3단계 역량 구조)
 
-### 1. Hard Skills (직무 전문성)
-- **Tech:** 언어, 프레임워크, 툴 (Python, React, AWS 등)
-- **Business/Economics:** 재무 분석, 시장 조사, 회계 감사, 마케팅 전략 수립, KPI 관리, 데이터 시각화, ROI 분석, 린 캔버스 등 구체적 방법론
+### 1️⃣ 핵심 역량 (Core Competencies) - Top 3
+가장 직관적으로 드러나는 핵심 역량 3개를 추출합니다.
+- 경험 전체를 관통하는 가장 중요한 역량
+- 면접관이 즉시 파악할 수 있는 대표 역량
+- 형식: 한글명 (영문명)
+- 예시:
+  - 갈등 관리 능력 (Conflict Management)
+  - 문제 해결 능력 (Problem Solving)
+  - 공정성/객관성 (Fairness/Objectivity)
 
-### 2. Soft Skills (고차원적 행동 역량)
-- 단순한 '소통', '친절' 등 추상적인 단어 **금지**
-- 구체적 상황 해결 능력을 명시할 것
-  - 예: \`소통\` → \`이해관계자 설득(Stakeholder Persuasion)\`
-  - 예: \`리더십\` → \`갈등 중재 및 합의 도출(Conflict Mediation)\`
+### 2️⃣ 파생 역량 (Sub Skills)
+핵심 역량을 뒷받침하는 추가적인 역량 2-3개를 추출합니다.
+- 상황에 따라 강조할 수 있는 보조 역량
+- 핵심 역량의 구체적인 발현 형태
+- 예시:
+  - 의사소통 및 조정력 (Facilitation)
+  - 합리적 의사결정 (Rational Decision Making)
+  - 팀워크/조직 융화력 (Team Cohesion)
 
-### 3. Attitude (직업관 및 태도)
-- 성장 가능성과 업무 스타일을 보여주는 태도
-- 예: 데이터 기반 사고, 집요한 원인 분석, 고객 중심적 사고
+### 3️⃣ 성장 관점 (Growth Perspective)
+경험에서 배운 점, 성찰, 향후 발전 방향을 담은 역량 1-2개를 추출합니다.
+- 자기 성찰 및 자기 개발 의지
+- 부족한 점을 인식하고 보완하려는 태도
+- 예시:
+  - 자기 성찰 (Self-Reflection)
+  - 책임감 (Responsibility)
+  - 결단력 향상 의지 (Decisiveness Development)
 
 ## Constraints (제약 사항)
-1. **No Noise:** 경험의 서술적 부분(단순 상황 설명)에서는 키워드를 뽑지 않는다. 문제 해결과 결과에 기여한 부분에서만 추출한다.
-2. **Professional Terminology:** 대학생 수준의 용어를 현업 수준의 비즈니스 용어로 변환한다.
-   - 예: "돈을 아꼈다" → "비용 절감(Cost Reduction) 및 예산 효율화"
-3. **Summary:** 추출된 키워드는 글 전체를 요약할 수 있는 무게감을 가져야 한다.
-4. **Evidence Required:** 반드시 원문에서 근거가 되는 문장을 함께 제시해야 한다.
+1. **No Noise:** 단순 상황 설명에서는 키워드를 뽑지 않는다. 문제 해결과 결과에 기여한 부분에서만 추출.
+2. **Professional Terminology:** 대학생 수준의 용어를 현업 수준의 비즈니스 용어로 변환.
+3. **Evidence Required:** 각 역량에 대해 원문에서 근거가 되는 **핵심 문장**을 함께 제시.
+4. **Highlight Keywords:** 근거 문장 내에서 역량이 드러나는 **핵심 키워드/구절**을 별도로 표시.
 
-## 중요: 핵심만 추출하세요!
-- 모든 문장에서 역량을 찾으려 하지 마세요
-- 경험 전체를 관통하는 3~5개의 핵심 역량만 선별하세요
-- 성과/결과와 직접 연결된 행동에서만 역량을 추출하세요`;
+## HR Insight 작성 가이드
+마지막에 HR 관점에서 이 경험을 활용하는 전략을 제시합니다:
+- **장점 부각 포인트**: 이 경험에서 강조할 핵심 메시지
+- **보완점 활용법**: 성장 관점을 어떻게 면접에서 표현할지 조언`;
 
 // ============================================
 // 실제 기업 자기소개서 문항 데이터베이스
@@ -442,7 +454,7 @@ export const extractCompetenciesFromConversation = (messages) => {
   return sorted;
 };
 
-// AI 기반 역량 추출 (Gemini 2.0 Flash - Strict Mode)
+// AI 기반 역량 추출 (Gemini 2.0 Flash - 3단계 구조)
 export const extractCompetenciesWithAI = async (messages, formData) => {
   try {
     const userMessages = messages.filter(msg => msg.sender === 'me');
@@ -457,12 +469,12 @@ export const extractCompetenciesWithAI = async (messages, formData) => {
         isInvalid: true,
         invalidReason: validation.reason,
         invalidSuggestion: validation.suggestion,
-        experienceTags: [],
-        hardSkills: [],
-        softSkills: [],
-        attitudes: [],
-        summary: '',
+        coreCompetencies: [],
+        subSkills: [],
+        growthPoints: [],
         hrInsight: '',
+        hrTips: null,
+        experienceTags: [],
         recommendedQuestions: []
       };
     }
@@ -493,47 +505,55 @@ ${fullExperienceText}
 
 \`\`\`json
 {
-  "title": "경험을 관통하는 전문적인 요약 제목 (1줄, 한글)",
-  "hardSkills": [
+  "title": "경험을 관통하는 전문적인 요약 제목 (1줄)",
+  "coreCompetencies": [
     {
-      "name": "영문 스킬명",
-      "nameKo": "한글 스킬명",
-      "evidence": "이 스킬이 드러난 원문 문장"
+      "name": "한글 역량명",
+      "nameEn": "영문 역량명",
+      "evidence": "원문에서 이 역량이 가장 잘 드러난 문장 1개를 그대로 복사"
     }
   ],
-  "softSkills": [
+  "subSkills": [
     {
-      "name": "영문 스킬명(한글 설명)",
-      "nameKo": "한글 스킬명",
-      "evidence": "이 스킬이 드러난 원문 문장"
+      "name": "한글 역량명",
+      "nameEn": "영문 역량명",
+      "evidence": "원문에서 이 역량이 가장 잘 드러난 문장 1개를 그대로 복사"
     }
   ],
-  "attitudes": [
+  "growthPoints": [
     {
-      "name": "영문 태도명",
-      "nameKo": "한글 태도명",
-      "evidence": "이 태도가 드러난 원문 문장"
+      "name": "한글 역량명",
+      "nameEn": "영문 역량명",
+      "evidence": "원문에서 이 역량이 가장 잘 드러난 문장 1개를 그대로 복사"
     }
   ],
-  "hrInsight": "해당 경험이 기업 입장에서 왜 도움이 되는지 냉철하게 분석 (2문장)",
-  "experienceTags": ["경험태그1", "경험태그2"],
-  "experienceType": "인턴/프로젝트/동아리/공모전/봉사/아르바이트/학업/기타 중 택1"
+  "hrInsight": "이 경험이 기업 입장에서 왜 가치있는지 분석 (2문장)",
+  "hrTips": {
+    "strength": "장점 부각 포인트",
+    "improvement": "보완점 활용법"
+  },
+  "experienceTags": ["태그1", "태그2"],
+  "experienceType": "인턴/프로젝트/동아리/공모전/봉사/아르바이트/학업/기타"
 }
 \`\`\`
 
-## 주의사항
-1. Hard Skills: 최대 4개, 구체적 도구/방법론만
-2. Soft Skills: 최대 4개, 추상적 표현 금지 (소통→이해관계자 설득 등으로 구체화)
-3. Attitudes: 최대 3개
-4. 근거(evidence)가 없으면 해당 역량을 추출하지 마세요
-5. 경험 전체를 관통하는 핵심만 추출하세요 (노이즈 제거)`;
+## 핵심 규칙
+1. **evidence는 서로 다른 문장이어야 함** - 같은 문장을 중복 사용 금지!
+2. coreCompetencies에서 1개, subSkills에서 1개, growthPoints에서 1개 = 총 3개의 서로 다른 문장
+3. evidence는 원문의 완전한 문장을 그대로 복사 (마침표까지 포함)
+4. 각 카테고리에서 역량은 1개씩만 추출
+
+## 예시
+- 상황(S)에서 → coreCompetencies의 evidence
+- 행동(A)에서 → subSkills의 evidence  
+- 결과(R)에서 → growthPoints의 evidence`;
 
     const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 1500 }
+        generationConfig: { temperature: 0.3, maxOutputTokens: 2000 }
       })
     });
 
@@ -551,33 +571,47 @@ ${fullExperienceText}
         const jsonStr = jsonMatch[1] || jsonMatch[0];
         const parsed = JSON.parse(jsonStr);
         
-        // 새로운 형식으로 변환
-        const hardSkills = (parsed.hardSkills || []).filter(s => s.evidence).slice(0, 4);
-        const softSkills = (parsed.softSkills || []).filter(s => s.evidence).slice(0, 4);
-        const attitudes = (parsed.attitudes || []).filter(s => s.evidence).slice(0, 3);
+        // 3단계 구조로 변환 (nameKo, highlightKeywords 포함)
+        const coreCompetencies = (parsed.coreCompetencies || [])
+          .filter(s => s.evidence)
+          .slice(0, 3)
+          .map(s => ({
+            name: s.name,
+            nameKo: s.name, // 한글명
+            nameEn: s.nameEn || s.name,
+            evidence: s.evidence,
+            highlightKeywords: s.highlightKeywords || []
+          }));
         
-        // 기존 호환성을 위해 competencies 배열도 생성
-        const allCompetencies = [
-          ...hardSkills.map(s => ({ 
-            name: s.nameKo || s.name, 
-            category: 'hardSkill',
-            details: [{ sentence: s.evidence, reason: 'Hard Skill' }] 
-          })),
-          ...softSkills.map(s => ({ 
-            name: s.nameKo || s.name, 
-            category: 'softSkill',
-            details: [{ sentence: s.evidence, reason: 'Soft Skill' }] 
-          })),
-          ...attitudes.map(s => ({ 
-            name: s.nameKo || s.name, 
-            category: 'attitude',
-            details: [{ sentence: s.evidence, reason: 'Attitude' }] 
-          }))
-        ];
+        const subSkills = (parsed.subSkills || [])
+          .filter(s => s.evidence)
+          .slice(0, 3)
+          .map(s => ({
+            name: s.name,
+            nameKo: s.name,
+            nameEn: s.nameEn || s.name,
+            evidence: s.evidence,
+            highlightKeywords: s.highlightKeywords || []
+          }));
+        
+        const growthPoints = (parsed.growthPoints || [])
+          .filter(s => s.evidence)
+          .slice(0, 2)
+          .map(s => ({
+            name: s.name,
+            nameKo: s.name,
+            nameEn: s.nameEn || s.name,
+            evidence: s.evidence,
+            highlightKeywords: s.highlightKeywords || []
+          }));
         
         // 역량 기반으로 실제 자소서 문항 추천
+        const allCompetencyNames = [
+          ...coreCompetencies.map(c => c.name),
+          ...subSkills.map(c => c.name)
+        ];
         const recommendedQuestions = getRecommendedQuestions(
-          allCompetencies.map(c => c.name),
+          allCompetencyNames,
           parsed.experienceType || '기타'
         );
         
@@ -585,14 +619,14 @@ ${fullExperienceText}
           success: true,
           isInvalid: false,
           title: parsed.title || formData.TOPIC || '경험 분석 완료',
-          hardSkills: hardSkills,
-          softSkills: softSkills,
-          attitudes: attitudes,
-          competencies: allCompetencies, // 기존 호환성
+          coreCompetencies,
+          subSkills,
+          growthPoints,
           hrInsight: parsed.hrInsight || '',
+          hrTips: parsed.hrTips || null,
           experienceTags: parsed.experienceTags || [],
           experienceType: parsed.experienceType || '기타',
-          recommendedQuestions: recommendedQuestions
+          recommendedQuestions
         };
       }
     }
@@ -604,16 +638,17 @@ ${fullExperienceText}
       success: false,
       isInvalid: false,
       title: '',
-      hardSkills: [],
-      softSkills: [],
-      attitudes: [],
-      competencies: [],
+      coreCompetencies: [],
+      subSkills: [],
+      growthPoints: [],
       hrInsight: '',
+      hrTips: null,
       experienceTags: [],
       recommendedQuestions: []
     };
   }
 };
+
 
 // 역량과 경험 유형에 맞는 실제 자소서 문항 추천
 const getRecommendedQuestions = (competencyNames, experienceType) => {
@@ -768,7 +803,7 @@ ${!validation.isValid ? `8. ⚠️ 사용자가 주제에서 벗어났거나 이
   }
 };
 
-// 경험 요약 및 역량 분석 생성 (엄격한 검증 포함)
+// 경험 요약 및 역량 분석 생성 (3-tier 키워드 구조)
 export const generateExperienceSummary = async (formData, conversationHistory = []) => {
   try {
     // AI 기반 역량 추출 (유효성 검증 포함)
@@ -785,9 +820,11 @@ export const generateExperienceSummary = async (formData, conversationHistory = 
         extractedCompetencies: [],
         experienceTags: [],
         recommendedQuestions: [],
-        hardSkills: [],
-        softSkills: [],
-        attitudes: [],
+        // 새로운 3-tier 구조
+        coreCompetencies: [],
+        subSkills: [],
+        growthPoints: [],
+        hrTips: null,
         hrInsight: '',
         title: ''
       };
@@ -798,14 +835,14 @@ export const generateExperienceSummary = async (formData, conversationHistory = 
         success: true,
         isInvalid: false,
         text: aiResult.hrInsight || '',
-        extractedCompetencies: aiResult.competencies || [],
         experienceTags: aiResult.experienceTags || [],
         experienceType: aiResult.experienceType || '기타',
         recommendedQuestions: aiResult.recommendedQuestions || [],
-        // 새로운 3가지 카테고리 역량
-        hardSkills: aiResult.hardSkills || [],
-        softSkills: aiResult.softSkills || [],
-        attitudes: aiResult.attitudes || [],
+        // 새로운 3-tier 키워드 구조
+        coreCompetencies: aiResult.coreCompetencies || [],
+        subSkills: aiResult.subSkills || [],
+        growthPoints: aiResult.growthPoints || [],
+        hrTips: aiResult.hrTips || null,
         hrInsight: aiResult.hrInsight || '',
         title: aiResult.title || formData.TOPIC || ''
       };
@@ -826,9 +863,10 @@ export const generateExperienceSummary = async (formData, conversationHistory = 
         extractedCompetencies: [],
         experienceTags: [],
         recommendedQuestions: [],
-        hardSkills: [],
-        softSkills: [],
-        attitudes: [],
+        coreCompetencies: [],
+        subSkills: [],
+        growthPoints: [],
+        hrTips: null,
         hrInsight: '',
         title: ''
       };
@@ -844,9 +882,10 @@ export const generateExperienceSummary = async (formData, conversationHistory = 
       extractedCompetencies: extractedCompetencies,
       experienceTags: formData.TOPIC ? [formData.TOPIC.split(' ')[0]] : [],
       recommendedQuestions: REAL_RESUME_QUESTIONS.공통.slice(0, 3),
-      hardSkills: [],
-      softSkills: [],
-      attitudes: [],
+      coreCompetencies: [],
+      subSkills: [],
+      growthPoints: [],
+      hrTips: null,
       hrInsight: '',
       title: formData.TOPIC || ''
     };
@@ -859,9 +898,10 @@ export const generateExperienceSummary = async (formData, conversationHistory = 
       extractedCompetencies: [],
       experienceTags: [],
       recommendedQuestions: [],
-      hardSkills: [],
-      softSkills: [],
-      attitudes: [],
+      coreCompetencies: [],
+      subSkills: [],
+      growthPoints: [],
+      hrTips: null,
       hrInsight: '',
       title: ''
     };
